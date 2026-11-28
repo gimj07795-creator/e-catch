@@ -48,7 +48,8 @@ body{max-width:430px;margin:0 auto;position:relative}
 .notification .dot{width:6px;height:6px;background:var(--green);border-radius:50%;flex-shrink:0}
 
 /* ===== 스플래시 ===== */
-#splash{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px}
+#splash{display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px}
+#splash.active{display:flex}
 #splash .logo{font-size:36px;font-weight:800;color:var(--green);letter-spacing:-1px;margin-bottom:6px}
 #splash .subtitle{font-size:14px;color:var(--text-light);margin-bottom:40px}
 #splash .start-btn{margin-top:30px}
@@ -457,11 +458,9 @@ function loadState(){
   if(s){
     const parsed=JSON.parse(s);
     state={...state,...parsed};
-    // 날짜 체크 - 새 날이면 완료 미션 초기화
     const today=new Date().toDateString();
     if(parsed.lastDate!==today){
       state.completedToday=[];
-      // 주간 데이터 시프트
       const lastD=new Date(parsed.lastDate||Date.now());
       const diff=Math.floor((Date.now()-lastD.getTime())/(1000*60*60*24));
       if(diff>=7) state.weeklyData=[0,0,0,0,0,0,0];
@@ -494,7 +493,8 @@ function getTimeNotification(p){
 // ===== 화면 전환 =====
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
+  const target=document.getElementById(id);
+  if(target) target.classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n=>{
     n.classList.toggle('active',n.dataset.screen===id);
   });
@@ -517,7 +517,6 @@ function initMissionScreen(){
   document.getElementById('notiText').textContent=getTimeNotification(period);
   document.getElementById('headerPoints').textContent=state.points+'P';
 
-  // 현재 미션 (완료되지 않은 첫번째)
   let current=null;
   for(const m of missions){
     if(!state.completedToday.includes(m.name)){current=m;break;}
@@ -529,13 +528,11 @@ function initMissionScreen(){
   document.getElementById('mName').textContent=current.name;
   document.getElementById('mDesc').textContent=current.desc;
 
-  // 사진 초기화
   state.currentPhoto=null;
   document.getElementById('photoPreview').style.display='none';
   document.getElementById('photoError').style.display='none';
   document.getElementById('photoInput').value='';
 
-  // 다른 미션 목록
   const list=document.getElementById('missionList');
   list.innerHTML='';
   const allPeriods=['morning','afternoon','evening','night'];
@@ -593,7 +590,6 @@ function submitMission(){
   const m=state.currentMission;
   const pts=m.pts;
 
-  // 포인트 & 통계 업데이트
   state.points+=pts;
   state.totalMissions++;
   state.totalCO2+=m.co2;
@@ -601,21 +597,17 @@ function submitMission(){
   state.totalWater+=m.water;
   state.completedToday.push(m.name);
 
-  // 주간 데이터
   const dayIdx=new Date().getDay();
   state.weeklyData[dayIdx]=(state.weeklyData[dayIdx]||0)+1;
 
-  // CO2 누적 데이터
   state.co2Data.push({date:Date.now(),co2:state.totalCO2});
   if(state.co2Data.length>14) state.co2Data=state.co2Data.slice(-14);
 
-  // 히스토리
   state.history.unshift({name:m.name,icon:m.icon,pts:pts,date:new Date().toLocaleDateString('ko-KR'),impact:m.impact});
   if(state.history.length>50) state.history=state.history.slice(0,50);
 
   saveState();
 
-  // 결과 화면 표시
   document.getElementById('resultPhoto').src=state.currentPhoto;
   document.getElementById('impactText').innerHTML=`<span class="impact-icon">🌍</span> ${m.impact}`;
   document.getElementById('earnedPts').textContent=`+${pts}P`;
@@ -637,7 +629,6 @@ function updateBearUI(){
   document.getElementById('bearClean').textContent=emojiMap[Math.min(b.clean,4)];
   document.getElementById('bearHappy').textContent=emojiMap[Math.min(b.happy,4)];
 
-  // 버튼 활성화
   document.getElementById('feedBtn').classList.toggle('disabled',state.points<10);
   document.getElementById('bathBtn').classList.toggle('disabled',state.points<15);
   document.getElementById('playBtn').classList.toggle('disabled',state.points<10);
@@ -654,7 +645,6 @@ function bearAction(type){
   if(type==='bath') b.clean=Math.min(b.clean+1,4);
   if(type==='play') b.happy=Math.min(b.happy+1,4);
 
-  // 경험치
   b.exp+=cost;
   const expNeeded=b.level*100;
   if(b.exp>=expNeeded){b.exp-=expNeeded;b.level++;showToast(`🎉 레벨 ${b.level} 달성!`);}
@@ -662,7 +652,6 @@ function bearAction(type){
   saveState();
   updateBearUI();
 
-  // 애니메이션
   const bear=document.getElementById('bearChar');
   bear.classList.remove('eating','bathing','playing');
   void bear.offsetWidth;
@@ -670,11 +659,9 @@ function bearAction(type){
   if(type==='bath'){bear.classList.add('bathing');spawnEffects('bubble');}
   if(type==='play'){bear.classList.add('playing');spawnEffects('star');}
 
-  // 메시지
   const msgs=BEAR_MSGS[type];
   document.getElementById('bearMsg').textContent=msgs[Math.floor(Math.random()*msgs.length)];
 
-  // 하트 이펙트
   setTimeout(()=>spawnEffects('heart'),500);
 
   setTimeout(()=>{
@@ -728,7 +715,6 @@ function drawWeeklyChart(){
   const max=Math.max(...data,1);
   const barW=28,gap=(W-barW*7)/8;
 
-  // 그리드 라인
   ctx.strokeStyle='#F0F0F0';ctx.lineWidth=1;
   for(let i=0;i<=4;i++){
     const y=30+i*(H-60)/4;
@@ -739,14 +725,11 @@ function drawWeeklyChart(){
     const x=gap+(barW+gap)*i;
     const barH=v===0?2:(v/max)*(H-70);
     const y=H-30-barH;
-    // 바
     ctx.fillStyle=i===new Date().getDay()?'#3BA55D':'#5DADE2';
     ctx.beginPath();
     roundRect(ctx,x,y,barW,barH,6);
     ctx.fill();
-    // 값
     if(v>0){ctx.fillStyle='#2C3E50';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText(v,x+barW/2,y-6);}
-    // 레이블
     ctx.fillStyle='#95A5A6';ctx.font='11px sans-serif';ctx.textAlign='center';ctx.fillText(labels[i],x+barW/2,H-10);
   });
 }
@@ -768,7 +751,6 @@ function drawCO2Chart(){
   const pts=data.length;
   const stepX=(W-40)/(pts-1);
 
-  // 그리드
   ctx.strokeStyle='#F0F0F0';ctx.lineWidth=1;
   for(let i=0;i<=3;i++){
     const y=25+i*(H-55)/3;
@@ -777,7 +759,6 @@ function drawCO2Chart(){
     ctx.fillText(Math.round(max-max*i/3)+'g',26,y+4);
   }
 
-  // 영역
   ctx.beginPath();
   data.forEach((v,i)=>{
     const x=35+i*stepX;
@@ -787,7 +768,6 @@ function drawCO2Chart(){
   ctx.lineTo(35+(pts-1)*stepX,H-30);ctx.lineTo(35,H-30);ctx.closePath();
   ctx.fillStyle='rgba(59,165,93,0.1)';ctx.fill();
 
-  // 라인
   ctx.beginPath();
   data.forEach((v,i)=>{
     const x=35+i*stepX;
@@ -796,7 +776,6 @@ function drawCO2Chart(){
   });
   ctx.strokeStyle='#3BA55D';ctx.lineWidth=2;ctx.stroke();
 
-  // 점
   data.forEach((v,i)=>{
     const x=35+i*stepX;
     const y=25+(1-v/max)*(H-55);
