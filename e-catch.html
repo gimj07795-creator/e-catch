@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>e-캐치 | 에너지 절약하기</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --green:#3BA55D;--green-light:#E8F5E9;--green-dark:#2E7D32;
+  --sky:#5DADE2;--sky-light:#E3F2FD;
+  --bg:#FAFBFC;--white:#FFFFFF;
+  --text:#2C3E50;--text-light:#7F8C8D;--text-lighter:#BDC3C7;
+  --border:#E8ECF0;--radius:14px;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans KR',sans-serif;
+}
+html,body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;overflow-x:hidden;height:100%}
+body{max-width:430px;margin:0 auto;position:relative}
+
+/* 화면 전환 */
+.screen{display:none;min-height:100vh;padding:20px 16px 90px;animation:fadeUp .35s ease}
+.screen.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* 공통 카드 */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+
+/* 버튼 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:10px;font-size:13px;font-weight:600;padding:10px 18px;cursor:pointer;transition:transform .12s,opacity .12s;font-family:var(--font)}
+.btn:active{transform:scale(.96);opacity:.85}
+.btn-primary{background:var(--green);color:#fff}
+.btn-sky{background:var(--sky);color:#fff}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-outline:active{background:var(--green-light)}
+.btn-sm{padding:8px 14px;font-size:12px;border-radius:8px}
+.btn-full{width:100%}
+.btn-lg{padding:13px 24px;font-size:14px;border-radius:12px}
+
+/* 하단 네비게이션 */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--white);border-top:1px solid var(--border);display:flex;z-index:100;padding:6px 0 env(safe-area-inset-bottom,8px)}
+.bottom-nav .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer;color:var(--text-light);font-size:10px;font-weight:600;transition:color .2s}
+.bottom-nav .nav-item.active{color:var(--green)}
+.bottom-nav .nav-item svg{width:22px;height:22px}
+
+/* 알림 배너 */
+.notification{background:var(--green-light);border:1px solid #C8E6C9;border-radius:10px;padding:10px 14px;font-size:12px;color:var(--green-dark);display:flex;align-items:center;gap:8px;margin-bottom:14px;animation:slideDown .3s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.notification .dot{width:6px;height:6px;background:var(--green);border-radius:50%;flex-shrink:0}
+
+/* ===== 스플래시 ===== */
+#splash{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px}
+#splash .logo{font-size:36px;font-weight:800;color:var(--green);letter-spacing:-1px;margin-bottom:6px}
+#splash .subtitle{font-size:14px;color:var(--text-light);margin-bottom:40px}
+#splash .start-btn{margin-top:30px}
+
+/* 스플래시 북극곰 */
+.splash-bear{width:120px;height:120px;position:relative;margin:0 auto 10px}
+.splash-bear .body{width:90px;height:80px;background:#fff;border:2px solid var(--border);border-radius:50%;position:absolute;bottom:0;left:50%;transform:translateX(-50%)}
+.splash-bear .head{width:70px;height:65px;background:#fff;border:2px solid var(--border);border-radius:50%;position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:2}
+.splash-bear .ear{width:18px;height:18px;background:#fff;border:2px solid var(--border);border-radius:50%;position:absolute;top:4px;z-index:1}
+.splash-bear .ear.l{left:14px}.splash-bear .ear.r{right:14px}
+.splash-bear .eye{width:5px;height:6px;background:var(--text);border-radius:50%;position:absolute;top:28px;z-index:3}
+.splash-bear .eye.l{left:24px}.splash-bear .eye.r{right:24px}
+.splash-bear .nose{width:8px;height:5px;background:#2C3E50;border-radius:50%;position:absolute;top:36px;left:50%;transform:translateX(-50%);z-index:3}
+.splash-bear .cheek{width:10px;height:6px;background:#FADBD8;border-radius:50%;position:absolute;top:34px;z-index:3;opacity:.6}
+.splash-bear .cheek.l{left:16px}.splash-bear .cheek.r{right:16px}
+.splash-bear .arm{width:22px;height:30px;background:#fff;border:2px solid var(--border);border-radius:12px;position:absolute;bottom:16px;z-index:0}
+.splash-bear .arm.l{left:8px;transform:rotate(15deg)}.splash-bear .arm.r{right:8px;transform:rotate(-15deg)}
+
+/* ===== 미션 화면 ===== */
+.mission-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.mission-header h2{font-size:18px;font-weight:700}
+.points-badge{background:var(--green-light);color:var(--green-dark);font-size:12px;font-weight:700;padding:5px 12px;border-radius:20px}
+.time-label{font-size:12px;color:var(--text-light);margin-bottom:10px;display:flex;align-items:center;gap:4px}
+.mission-card{border-left:3px solid var(--green)}
+.mission-card .mission-name{font-size:15px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.mission-card .mission-desc{font-size:13px;color:var(--text-light);margin-bottom:14px;line-height:1.6}
+.mission-card .mission-icon{font-size:18px}
+.upload-area{border:1px dashed var(--border);border-radius:10px;padding:20px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.upload-area:active{border-color:var(--green);background:var(--green-light)}
+.upload-area p{font-size:12px;color:var(--text-light);margin-top:6px}
+.upload-area svg{color:var(--text-lighter)}
+.photo-preview{width:100%;border-radius:10px;margin-top:10px;display:none;border:1px solid var(--border)}
+.mission-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.mission-mini{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--bg);cursor:pointer;transition:background .2s;border:1px solid transparent}
+.mission-mini:active{background:var(--green-light);border-color:#C8E6C9}
+.mission-mini .m-icon{font-size:20px}
+.mission-mini .m-info{flex:1}
+.mission-mini .m-name{font-size:13px;font-weight:600}
+.mission-mini .m-desc{font-size:11px;color:var(--text-light)}
+.mission-mini .m-pts{font-size:11px;font-weight:700;color:var(--green)}
+.section-title{font-size:14px;font-weight:700;margin:18px 0 10px;display:flex;align-items:center;gap:6px}
+
+/* 에러 메시지 */
+.error-msg{font-size:12px;color:#E74C3C;margin-top:8px;display:none;animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* ===== 결과 화면 ===== */
+.result-photo{width:100%;border-radius:12px;margin-bottom:12px;border:1px solid var(--border)}
+.impact-text{font-size:13px;color:var(--text);line-height:1.7;padding:12px;background:var(--green-light);border-radius:10px;margin-bottom:12px;border:1px solid #C8E6C9}
+.impact-text .impact-icon{font-size:16px;margin-right:4px}
+.points-earned{text-align:center;padding:16px;margin-bottom:14px}
+.points-earned .pts-num{font-size:32px;font-weight:800;color:var(--green);display:flex;align-items:center;justify-content:center;gap:4px}
+.points-earned .pts-label{font-size:12px;color:var(--text-light)}
+.result-actions{display:flex;flex-direction:column;gap:8px}
+@keyframes popIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+
+/* ===== 북극곰 키우기 ===== */
+.bear-page{text-align:center}
+.bear-stage{position:relative;width:200px;height:200px;margin:10px auto 16px}
+.bear-container{position:relative;width:100%;height:100%}
+
+/* CSS 북극곰 캐릭터 */
+.bear{position:relative;width:200px;height:200px}
+.bear .b-body{width:120px;height:100px;background:#FAFAFA;border:2px solid var(--border);border-radius:55%;position:absolute;bottom:10px;left:50%;transform:translateX(-50%)}
+.bear .b-head{width:90px;height:82px;background:#FAFAFA;border:2px solid var(--border);border-radius:50%;position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:3}
+.bear .b-ear{width:24px;height:24px;background:#FAFAFA;border:2px solid var(--border);border-radius:50%;position:absolute;top:10px;z-index:2}
+.bear .b-ear.l{left:30px}.bear .b-ear.r{right:30px}
+.bear .b-ear-inner{width:12px;height:12px;background:#FADBD8;border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.bear .b-eye{width:7px;height:8px;background:var(--text);border-radius:50%;position:absolute;top:38px;z-index:4}
+.bear .b-eye.l{left:60px}.bear .b-eye.r{right:60px}
+.bear .b-nose{width:10px;height:7px;background:#2C3E50;border-radius:50%;position:absolute;top:49px;left:50%;transform:translateX(-50%);z-index:4}
+.bear .b-mouth{width:16px;height:6px;border:2px solid var(--text);border-top:none;border-radius:0 0 10px 10px;position:absolute;top:55px;left:50%;transform:translateX(-50%);z-index:4}
+.bear .b-cheek{width:14px;height:8px;background:#FADBD8;border-radius:50%;position:absolute;top:48px;z-index:4;opacity:.5}
+.bear .b-cheek.l{left:48px}.bear .b-cheek.r{right:48px}
+.bear .b-arm{width:28px;height:40px;background:#FAFAFA;border:2px solid var(--border);border-radius:14px;position:absolute;bottom:28px;z-index:1}
+.bear .b-arm.l{left:22px;transform:rotate(12deg)}.bear .b-arm.r{right:22px;transform:rotate(-12deg)}
+.bear .b-foot{width:30px;height:18px;background:#FAFAFA;border:2px solid var(--border);border-radius:50%;position:absolute;bottom:4px;z-index:1}
+.bear .b-foot.l{left:46px}.bear .b-foot.r{right:46px}
+.bear .b-belly{width:60px;height:50px;background:#fff;border:1.5px solid var(--border);border-radius:50%;position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:1}
+
+/* 북극곰 애니메이션 */
+.bear.eating .b-mouth{animation:mouthOpen .5s ease infinite}
+@keyframes mouthOpen{0%,100%{height:6px;width:16px}50%{height:12px;width:18px;border-radius:0 0 50% 50%}}
+.bear.eating .b-arm.l{animation:eatArmL .5s ease infinite}
+.bear.eating .b-arm.r{animation:eatArmR .5s ease infinite}
+@keyframes eatArmL{0%,100%{transform:rotate(12deg)}50%{transform:rotate(-20deg) translateY(-8px)}}
+@keyframes eatArmR{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(20deg) translateY(-8px)}}
+
+.bear.bathing .b-body{animation:bathShake .4s ease infinite}
+@keyframes bathShake{0%,100%{transform:translateX(-50%) rotate(0)}25%{transform:translateX(-50%) rotate(-3deg)}75%{transform:translateX(-50%) rotate(3deg)}}
+
+.bear.playing{animation:bounce .4s ease infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
+
+/* 액션 효과 */
+.effect{position:absolute;pointer-events:none;z-index:10}
+.bubble{width:12px;height:12px;border:1.5px solid var(--sky);border-radius:50%;position:absolute;animation:floatUp 1s ease forwards;opacity:0}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-50px) scale(.4)}}
+.food-item{position:absolute;font-size:20px;animation:floatFood 1s ease forwards;opacity:0}
+@keyframes floatFood{0%{opacity:1;transform:translateY(0)}50%{opacity:1;transform:translateY(-20px)}100%{opacity:0;transform:translateY(10px) scale(.5)}}
+.star{position:absolute;font-size:16px;animation:starPop .8s ease forwards;opacity:0}
+@keyframes starPop{0%{opacity:1;transform:scale(0) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(180deg)}100%{opacity:0;transform:scale(0) rotate(360deg)}}
+.heart{position:absolute;font-size:14px;animation:heartFloat 1.2s ease forwards;opacity:0}
+@keyframes heartFloat{0%{opacity:1;transform:translateY(0) scale(.5)}50%{opacity:1;transform:translateY(-25px) scale(1)}100%{opacity:0;transform:translateY(-45px) scale(.6)}}
+
+.bear-status{display:flex;gap:10px;margin-bottom:16px;justify-content:center}
+.status-item{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-size:11px;text-align:center}
+.status-item .s-val{font-size:16px;font-weight:700;color:var(--green)}
+.status-item .s-label{color:var(--text-light);margin-top:2px}
+
+.bear-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.action-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 18px;background:var(--white);border:1px solid var(--border);border-radius:12px;cursor:pointer;transition:transform .12s,border-color .2s;min-width:90px}
+.action-btn:active{transform:scale(.95);border-color:var(--green)}
+.action-btn .a-icon{font-size:24px}
+.action-btn .a-name{font-size:11px;font-weight:600}
+.action-btn .a-cost{font-size:10px;color:var(--text-light)}
+.action-btn.disabled{opacity:.4;pointer-events:none}
+
+.bear-msg{font-size:13px;color:var(--text-light);margin:12px 0;min-height:20px;transition:all .3s}
+
+/* 레벨 바 */
+.level-bar{margin:0 auto 12px;max-width:200px}
+.level-bar .lb-label{display:flex;justify-content:space-between;font-size:11px;color:var(--text-light);margin-bottom:4px}
+.level-bar .lb-track{height:6px;background:var(--bg);border-radius:3px;border:1px solid var(--border);overflow:hidden}
+.level-bar .lb-fill{height:100%;background:var(--green);border-radius:3px;transition:width .5s ease}
+
+/* ===== 기록/통계 화면 ===== */
+.stats-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.stat-card{text-align:center;padding:14px 10px}
+.stat-card .sc-num{font-size:22px;font-weight:800;color:var(--green)}
+.stat-card .sc-unit{font-size:11px;color:var(--text-light)}
+.stat-card .sc-label{font-size:11px;color:var(--text-light);margin-top:2px}
+.stat-card.sky .sc-num{color:var(--sky)}
+
+.chart-card{padding:16px}
+.chart-card h3{font-size:14px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+canvas{width:100%!important;height:auto!important}
+
+.history-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.history-item:last-child{border-bottom:none}
+.history-item .h-icon{font-size:20px}
+.history-item .h-info{flex:1}
+.history-item .h-name{font-size:13px;font-weight:600}
+.history-item .h-date{font-size:11px;color:var(--text-light)}
+.history-item .h-pts{font-size:12px;font-weight:700;color:var(--green)}
+
+/* 토스트 */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:200;animation:toastIn .3s ease;pointer-events:none}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.toast.hide{animation:toastOut .3s ease forwards}
+@keyframes toastOut{to{opacity:0;transform:translateX(-50%) translateY(-10px)}}
+
+/* 모달 */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:150;display:none;align-items:flex-end;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:var(--white);border-radius:16px 16px 0 0;padding:24px 20px;width:100%;max-width:430px;animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal h3{font-size:16px;font-weight:700;margin-bottom:12px}
+
+/* 완료된 미션 체크 */
+.mission-mini.done{opacity:.5}
+.mission-mini.done::after{content:'✓';position:absolute;right:12px;color:var(--green);font-weight:700}
+.mission-mini{position:relative}
+
+/* 스크롤바 */
+::-webkit-scrollbar{width:0}
+
+/* 빈 상태 */
+.empty-state{text-align:center;padding:30px;color:var(--text-light);font-size:13px}
+.empty-state .empty-icon{font-size:40px;margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<!-- ===== 스플래시 ===== -->
+<div id="splash" class="screen active">
+  <div class="splash-bear">
+    <div class="ear l"></div><div class="ear r"></div>
+    <div class="head">
+      <div class="eye l"></div><div class="eye r"></div>
+      <div class="nose"></div>
+      <div class="cheek l"></div><div class="cheek r"></div>
+    </div>
+    <div class="body"></div>
+    <div class="arm l"></div><div class="arm r"></div>
+  </div>
+  <div class="logo">e-캐치</div>
+  <div class="subtitle">에너지 절약하기 앱</div>
+  <p style="font-size:13px;color:var(--text-light);line-height:1.7;margin-bottom:10px;max-width:260px">
+    에너지 절약 미션을 수행하고<br>나만의 북극곰을 키워보세요 🐻‍❄️
+  </p>
+  <button class="btn btn-primary btn-lg start-btn" onclick="startApp()">시작하기</button>
+</div>
+
+<!-- ===== 미션 화면 ===== -->
+<div id="mission-screen" class="screen">
+  <div class="mission-header">
+    <h2>오늘의 미션</h2>
+    <div class="points-badge" id="headerPoints">0P</div>
+  </div>
+  <div id="missionNotification" class="notification">
+    <div class="dot"></div>
+    <span id="notiText">지금 할 수 있는 미션이 있어요!</span>
+  </div>
+  <div class="time-label" id="timeLabel">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+    <span id="timePeriod">오전</span>
+  </div>
+
+  <div id="currentMission" class="card mission-card">
+    <div class="mission-name"><span class="mission-icon" id="mIcon">💡</span><span id="mName">미션 이름</span></div>
+    <p class="mission-desc" id="mDesc">미션 설명</p>
+    <div class="upload-area" id="uploadArea" onclick="document.getElementById('photoInput').click()">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      <p>실천 사진 올리기</p>
+    </div>
+    <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" onchange="handlePhoto(this)">
+    <img id="photoPreview" class="photo-preview" alt="미리보기">
+    <div class="error-msg" id="photoError">📷 사진을 먼저 올려주세요!</div>
+    <button class="btn btn-primary btn-full btn-sm" style="margin-top:12px" onclick="submitMission()">인증하기</button>
+  </div>
+
+  <div class="section-title">📋 다른 미션</div>
+  <div class="mission-list" id="missionList"></div>
+</div>
+
+<!-- ===== 결과 화면 ===== -->
+<div id="result-screen" class="screen">
+  <div style="text-align:center;margin-bottom:16px">
+    <h2 style="font-size:18px;font-weight:700">미션 완료! 🎉</h2>
+    <p style="font-size:13px;color:var(--text-light)">멋진 실천이에요</p>
+  </div>
+  <div class="card" style="overflow:hidden;padding:0">
+    <img id="resultPhoto" class="result-photo" alt="인증 사진" style="margin:0;border:none;border-radius:var(--radius) var(--radius) 0 0">
+    <div style="padding:14px">
+      <div class="impact-text" id="impactText">
+        <span class="impact-icon">🌍</span> 환경적 변화 메시지
+      </div>
+      <div class="points-earned">
+        <div class="pts-num" id="earnedPts" style="animation:popIn .5s ease">+10P</div>
+        <div class="pts-label">포인트 적립</div>
+      </div>
+    </div>
+  </div>
+  <div class="result-actions">
+    <button class="btn btn-primary btn-full btn-sm" onclick="showScreen('stats-screen')">📊 지금까지 실천 확인하기</button>
+    <button class="btn btn-sky btn-full btn-sm" onclick="showScreen('bear-screen')">🐻‍❄️ 북극곰 키우기</button>
+    <button class="btn btn-outline btn-full btn-sm" onclick="showScreen('mission-screen')">← 미션으로 돌아가기</button>
+  </div>
+</div>
+
+<!-- ===== 북극곰 키우기 ===== -->
+<div id="bear-screen" class="screen bear-page">
+  <div class="mission-header">
+    <h2>🐻‍❄️ 나의 북극곰</h2>
+    <div class="points-badge" id="bearPoints">0P</div>
+  </div>
+
+  <div class="level-bar">
+    <div class="lb-label"><span id="bearLevel">Lv.1</span><span id="bearExp">0/100</span></div>
+    <div class="lb-track"><div class="lb-fill" id="bearExpBar" style="width:0%"></div></div>
+  </div>
+
+  <div class="bear-stage" id="bearStage">
+    <div class="bear" id="bearChar">
+      <div class="b-ear l"><div class="b-ear-inner"></div></div>
+      <div class="b-ear r"><div class="b-ear-inner"></div></div>
+      <div class="b-head">
+        <div class="b-eye l"></div><div class="b-eye r"></div>
+        <div class="b-nose"></div>
+        <div class="b-mouth"></div>
+        <div class="b-cheek l"></div><div class="b-cheek r"></div>
+      </div>
+      <div class="b-body"><div class="b-belly"></div></div>
+      <div class="b-arm l"></div><div class="b-arm r"></div>
+      <div class="b-foot l"></div><div class="b-foot r"></div>
+    </div>
+  </div>
+
+  <div class="bear-msg" id="bearMsg">북극곰이 당신을 기다리고 있어요 ☺️</div>
+
+  <div class="bear-status">
+    <div class="status-item"><div class="s-val" id="bearHunger">😊</div><div class="s-label">배부름</div></div>
+    <div class="status-item"><div class="s-val" id="bearClean">😊</div><div class="s-label">청결</div></div>
+    <div class="status-item"><div class="s-val" id="bearHappy">😊</div><div class="s-label">행복</div></div>
+  </div>
+
+  <div class="bear-actions">
+    <div class="action-btn" id="feedBtn" onclick="bearAction('feed')">
+      <div class="a-icon">🍖</div>
+      <div class="a-name">밥주기</div>
+      <div class="a-cost">10P</div>
+    </div>
+    <div class="action-btn" id="bathBtn" onclick="bearAction('bath')">
+      <div class="a-icon">🛁</div>
+      <div class="a-name">목욕</div>
+      <div class="a-cost">15P</div>
+    </div>
+    <div class="action-btn" id="playBtn" onclick="bearAction('play')">
+      <div class="a-icon">⚽</div>
+      <div class="a-name">놀아주기</div>
+      <div class="a-cost">10P</div>
+    </div>
+  </div>
+  <p style="font-size:11px;color:var(--text-lighter);margin-top:16px">미션을 수행하고 포인트를 모아보세요!</p>
+</div>
+
+<!-- ===== 통계 화면 ===== -->
+<div id="stats-screen" class="screen">
+  <div class="mission-header">
+    <h2>📊 나의 실천 기록</h2>
+  </div>
+
+  <div class="stats-summary">
+    <div class="card stat-card"><div class="sc-num" id="totalMissions">0</div><div class="sc-unit">회</div><div class="sc-label">총 미션 수행</div></div>
+    <div class="card stat-card sky"><div class="sc-num" id="totalCO2">0</div><div class="sc-unit">g</div><div class="sc-label">CO₂ 감소량</div></div>
+    <div class="card stat-card"><div class="sc-num" id="totalEnergy">0</div><div class="sc-unit">Wh</div><div class="sc-label">에너지 절약</div></div>
+    <div class="card stat-card sky"><div class="sc-num" id="totalWater">0</div><div class="sc-unit">L</div><div class="sc-label">물 절약</div></div>
+  </div>
+
+  <div class="card chart-card">
+    <h3>📈 주간 미션 수행</h3>
+    <canvas id="weeklyChart" width="360" height="200"></canvas>
+  </div>
+
+  <div class="card chart-card">
+    <h3>🌱 누적 CO₂ 감소량</h3>
+    <canvas id="co2Chart" width="360" height="180"></canvas>
+  </div>
+
+  <div class="card" style="padding-bottom:8px">
+    <h3 class="section-title" style="margin-top:0">🕐 최근 실천</h3>
+    <div id="historyList"></div>
+    <div id="emptyHistory" class="empty-state" style="display:none">
+      <div class="empty-icon">📝</div>
+      아직 실천 기록이 없어요<br>미션을 수행해보세요!
+    </div>
+  </div>
+</div>
+
+<!-- ===== 하단 네비게이션 ===== -->
+<div class="bottom-nav" id="bottomNav" style="display:none">
+  <div class="nav-item active" onclick="showScreen('mission-screen')" data-screen="mission-screen">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>
+    미션
+  </div>
+  <div class="nav-item" onclick="showScreen('bear-screen')" data-screen="bear-screen">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M9 15c1 1.5 5 1.5 6 0"/></svg>
+    북극곰
+  </div>
+  <div class="nav-item" onclick="showScreen('stats-screen')" data-screen="stats-screen">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+    기록
+  </div>
+</div>
+
+<script>
+// ===== 데이터 =====
+const MISSIONS = {
+  morning: [
+    {name:'자연광 활용하기', desc:'커튼을 열고 자연광으로 실내를 밝혀보세요. 불필요한 조명을 끄면 에너지를 아낄 수 있어요!', icon:'☀️', pts:10, co2:40, energy:60, water:0, impact:'자연광을 활용하면 전등 1시간 사용을 줄여 약 40g의 CO₂ 배출을 막을 수 있어요! 작은 실천이 지구의 온도를 낮추는 데 기여합니다.'},
+    {name:'불필요한 조명 끄기', desc:'사용하지 않는 방의 조명을 모두 꺼보세요. 습관적으로 켜둔 불도 체크해보세요!', icon:'💡', pts:10, co2:35, energy:50, water:0, impact:'조명 하나를 끄는 것만으로 연간 약 15kg의 CO₂를 줄일 수 있어요. 오늘도 지구를 위한 한 걸음을 내딛었네요!'},
+    {name:'텀블러 사용하기', desc:'일회용 컵 대신 텀블러를 사용해보세요. 환경과 건강 모두 지킬 수 있어요!', icon:'🥤', pts:15, co2:30, energy:20, water:5, impact:'텀블러 하나로 연간 약 100개의 일회용 컵 사용을 줄일 수 있어요. 플라스틱 오염을 줄이는 멋진 실천이에요!'}
+  ],
+  afternoon: [
+    {name:'적정 온도 유지하기', desc:'냉난방 온도를 적정 수준으로 조절해보세요. 여름 26°C, 겨울 20°C가 적당해요!', icon:'🌡️', pts:15, co2:80, energy:200, water:0, impact:'냉난방 온도를 1°C 조절하면 에너지 소비를 약 7% 줄일 수 있어요. 이는 연간 약 60kg의 CO₂ 감소 효과가 있어요!'},
+    {name:'대중교통 이용하기', desc:'자가용 대신 버스나 지하철을 이용해보세요. 걸어서 갈 수 있는 거리는 걸어보세요!', icon:'🚌', pts:20, co2:150, energy:300, water:0, impact:'대중교통을 이용하면 자가용 대비 CO₂ 배출을 약 1/3로 줄일 수 있어요. 오늘의 선택이 도시의 공기를 맑게 합니다!'},
+    {name:'에코백 사용하기', desc:'장보러 갈 때 비닐봉지 대신 에코백을 챙겨보세요!', icon:'🛍️', pts:10, co2:20, energy:10, water:0, impact:'에코백 하나로 연간 약 300개의 비닐봉지 사용을 줄일 수 있어요. 바다 생물들이 고마워할 거예요! 🐠'}
+  ],
+  evening: [
+    {name:'플러그 뽑기', desc:'사용하지 않는 전자기기의 플러그를 뽑아보세요. 대기전력도 에너지를 소모해요!', icon:'🔌', pts:10, co2:50, energy:80, water:0, impact:'대기전력 차단으로 가정 전체 전력의 약 11%를 절약할 수 있어요. 연간 약 25kg의 CO₂를 줄이는 효과가 있어요!'},
+    {name:'짧은 샤워하기', desc:'샤워 시간을 5분 줄여보세요. 물과 에너지를 동시에 절약할 수 있어요!', icon:'🚿', pts:15, co2:40, energy:100, water:50, impact:'샤워 시간을 5분 줄이면 약 50L의 물과 함께 온수를 데우는 에너지도 절약돼요. 물 부족 지역의 사람들에게 큰 도움이 됩니다!'},
+    {name:'잔반 줄이기', desc:'식사할 때 먹을 만큼만 덜어서 음식물 쓰레기를 줄여보세요!', icon:'🍽️', pts:10, co2:60, energy:40, water:30, impact:'음식물 쓰레기를 줄이면 메탄 가스 발생을 억제하고, 음식 생산에 소비되는 물과 에너지도 절약돼요. 지구에 큰 선물이에요! 🎁'}
+  ],
+  night: [
+    {name:'대기전력 차단하기', desc:'잠들기 전 멀티탭 스위치를 꺼보세요. 하룻밤 대기전력 절약 효과가 커요!', icon:'⚡', pts:15, co2:60, energy:120, water:0, impact:'멀티탭 스위치 하나로 하룻밤 동안 약 120Wh의 전력을 절약할 수 있어요. 한 달이면 작은 나무 한 그루가 흡수하는 양의 CO₂를 줄여요!'},
+    {name:'내일 준비물 챙기기', desc:'내일 사용할 텀블러, 에코백 등을 미리 챙겨두세요. 준비된 절약이 가장 쉬운 절약이에요!', icon:'🎒', pts:10, co2:20, energy:10, water:5, impact:'매일 준비물을 챙기는 습관은 일회용품 사용을 크게 줄여줘요. 의식적인 소비가 지속 가능한 미래를 만듭니다!'},
+    {name:'절약 일기 쓰기', desc:'오늘 하루 실천한 에너지 절약을 떠올려보세요. 작은 기록이 큰 변화를 만들어요!', icon:'📝', pts:10, co2:10, energy:5, water:0, impact:'절약 습관을 기록하면 실천율이 약 40% 높아져요. 꾸준한 기록이 지구를 위한 꾸준한 실천으로 이어집니다! ✨'}
+  ]
+};
+
+const BEAR_MSGS = {
+  feed:['냠냠~ 맛있어요! 🍖','배가 불러서 행복해요 ☺️','고마워요, 힘이 나요! 💪','한 그릇 뚝딱! 😋'],
+  bath:['깨끗해져서 기분 좋아요! 🫧','뽀송뽀송~ ✨','목욕이 제일 좋아! 🛁','반짝반짝 빛나요! ⭐'],
+  play:['신나요! 같이 놀아서 좋아요! 🎉','으하하~ 너무 재밌어! 😆','더 놀고 싶어요! ⚽','행복해요~ 💕']
+};
+
+// ===== 앱 상태 =====
+let state = {
+  points: 0,
+  totalMissions: 0,
+  totalCO2: 0,
+  totalEnergy: 0,
+  totalWater: 0,
+  bear: { level:1, exp:0, hunger:3, clean:3, happy:3 },
+  history: [],
+  weeklyData: [0,0,0,0,0,0,0],
+  co2Data: [],
+  currentMission: null,
+  currentPhoto: null,
+  completedToday: []
+};
+
+function loadState(){
+  const s=localStorage.getItem('ecatch_state');
+  if(s){
+    const parsed=JSON.parse(s);
+    state={...state,...parsed};
+    // 날짜 체크 - 새 날이면 완료 미션 초기화
+    const today=new Date().toDateString();
+    if(parsed.lastDate!==today){
+      state.completedToday=[];
+      // 주간 데이터 시프트
+      const lastD=new Date(parsed.lastDate||Date.now());
+      const diff=Math.floor((Date.now()-lastD.getTime())/(1000*60*60*24));
+      if(diff>=7) state.weeklyData=[0,0,0,0,0,0,0];
+      else if(diff>0){
+        for(let i=0;i<diff;i++){state.weeklyData.shift();state.weeklyData.push(0);}
+      }
+    }
+  }
+}
+function saveState(){
+  state.lastDate=new Date().toDateString();
+  localStorage.setItem('ecatch_state',JSON.stringify(state));
+}
+
+// ===== 시간대 =====
+function getTimePeriod(){
+  const h=new Date().getHours();
+  if(h>=6&&h<12) return 'morning';
+  if(h>=12&&h<18) return 'afternoon';
+  if(h>=18&&h<24) return 'evening';
+  return 'night';
+}
+function getTimePeriodName(p){
+  return {morning:'🌅 오전 (6시~12시)',afternoon:'🌤️ 오후 (12시~18시)',evening:'🌆 저녁 (18시~24시)',night:'🌙 밤 (0시~6시)'}[p];
+}
+function getTimeNotification(p){
+  return {morning:'좋은 아침이에요! 오전 에너지 절약 미션이 도착했어요 ☀️',afternoon:'오후에도 힘내세요! 새로운 미션을 확인해보세요 🌤️',evening:'오늘 하루도 수고했어요! 저녁 미션을 도전해볼까요? 🌆',night:'자기 전 간단한 절약 미션을 해보세요 🌙'}[p];
+}
+
+// ===== 화면 전환 =====
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    n.classList.toggle('active',n.dataset.screen===id);
+  });
+  if(id==='mission-screen') initMissionScreen();
+  if(id==='bear-screen') updateBearUI();
+  if(id==='stats-screen') updateStatsUI();
+  window.scrollTo(0,0);
+}
+
+function startApp(){
+  document.getElementById('bottomNav').style.display='flex';
+  showScreen('mission-screen');
+}
+
+// ===== 미션 화면 =====
+function initMissionScreen(){
+  const period=getTimePeriod();
+  const missions=MISSIONS[period];
+  document.getElementById('timePeriod').textContent=getTimePeriodName(period);
+  document.getElementById('notiText').textContent=getTimeNotification(period);
+  document.getElementById('headerPoints').textContent=state.points+'P';
+
+  // 현재 미션 (완료되지 않은 첫번째)
+  let current=null;
+  for(const m of missions){
+    if(!state.completedToday.includes(m.name)){current=m;break;}
+  }
+  if(!current) current=missions[0];
+
+  state.currentMission=current;
+  document.getElementById('mIcon').textContent=current.icon;
+  document.getElementById('mName').textContent=current.name;
+  document.getElementById('mDesc').textContent=current.desc;
+
+  // 사진 초기화
+  state.currentPhoto=null;
+  document.getElementById('photoPreview').style.display='none';
+  document.getElementById('photoError').style.display='none';
+  document.getElementById('photoInput').value='';
+
+  // 다른 미션 목록
+  const list=document.getElementById('missionList');
+  list.innerHTML='';
+  const allPeriods=['morning','afternoon','evening','night'];
+  allPeriods.forEach(p=>{
+    if(p===period) return;
+    MISSIONS[p].forEach(m=>{
+      const done=state.completedToday.includes(m.name);
+      const div=document.createElement('div');
+      div.className='mission-mini'+(done?' done':'');
+      div.innerHTML=`<div class="m-icon">${m.icon}</div><div class="m-info"><div class="m-name">${m.name}</div><div class="m-desc">${m.desc.substring(0,30)}...</div></div><div class="m-pts">+${m.pts}P</div>`;
+      if(!done){
+        div.onclick=()=>{
+          state.currentMission=m;
+          document.getElementById('mIcon').textContent=m.icon;
+          document.getElementById('mName').textContent=m.name;
+          document.getElementById('mDesc').textContent=m.desc;
+          state.currentPhoto=null;
+          document.getElementById('photoPreview').style.display='none';
+          document.getElementById('photoError').style.display='none';
+          document.getElementById('photoInput').value='';
+          window.scrollTo({top:0,behavior:'smooth'});
+        };
+      }
+      list.appendChild(div);
+    });
+  });
+}
+
+// ===== 사진 처리 =====
+function handlePhoto(input){
+  if(input.files&&input.files[0]){
+    const reader=new FileReader();
+    reader.onload=e=>{
+      state.currentPhoto=e.target.result;
+      const preview=document.getElementById('photoPreview');
+      preview.src=e.target.result;
+      preview.style.display='block';
+      document.getElementById('photoError').style.display='none';
+      document.getElementById('uploadArea').style.borderColor='var(--green)';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+// ===== 미션 제출 =====
+function submitMission(){
+  if(!state.currentPhoto){
+    const err=document.getElementById('photoError');
+    err.style.display='block';
+    err.style.animation='none';
+    void err.offsetWidth;
+    err.style.animation='shake .3s';
+    return;
+  }
+  const m=state.currentMission;
+  const pts=m.pts;
+
+  // 포인트 & 통계 업데이트
+  state.points+=pts;
+  state.totalMissions++;
+  state.totalCO2+=m.co2;
+  state.totalEnergy+=m.energy;
+  state.totalWater+=m.water;
+  state.completedToday.push(m.name);
+
+  // 주간 데이터
+  const dayIdx=new Date().getDay();
+  state.weeklyData[dayIdx]=(state.weeklyData[dayIdx]||0)+1;
+
+  // CO2 누적 데이터
+  state.co2Data.push({date:Date.now(),co2:state.totalCO2});
+  if(state.co2Data.length>14) state.co2Data=state.co2Data.slice(-14);
+
+  // 히스토리
+  state.history.unshift({name:m.name,icon:m.icon,pts:pts,date:new Date().toLocaleDateString('ko-KR'),impact:m.impact});
+  if(state.history.length>50) state.history=state.history.slice(0,50);
+
+  saveState();
+
+  // 결과 화면 표시
+  document.getElementById('resultPhoto').src=state.currentPhoto;
+  document.getElementById('impactText').innerHTML=`<span class="impact-icon">🌍</span> ${m.impact}`;
+  document.getElementById('earnedPts').textContent=`+${pts}P`;
+  showScreen('result-screen');
+  showToast(`+${pts}P 적립 완료!`);
+}
+
+// ===== 북극곰 =====
+function updateBearUI(){
+  document.getElementById('bearPoints').textContent=state.points+'P';
+  const b=state.bear;
+  document.getElementById('bearLevel').textContent='Lv.'+b.level;
+  const expNeeded=b.level*100;
+  document.getElementById('bearExp').textContent=b.exp+'/'+expNeeded;
+  document.getElementById('bearExpBar').style.width=(b.exp/expNeeded*100)+'%';
+
+  const emojiMap=['😢','😟','😐','😊','😄'];
+  document.getElementById('bearHunger').textContent=emojiMap[Math.min(b.hunger,4)];
+  document.getElementById('bearClean').textContent=emojiMap[Math.min(b.clean,4)];
+  document.getElementById('bearHappy').textContent=emojiMap[Math.min(b.happy,4)];
+
+  // 버튼 활성화
+  document.getElementById('feedBtn').classList.toggle('disabled',state.points<10);
+  document.getElementById('bathBtn').classList.toggle('disabled',state.points<15);
+  document.getElementById('playBtn').classList.toggle('disabled',state.points<10);
+}
+
+function bearAction(type){
+  const costs={feed:10,bath:15,play:10};
+  const cost=costs[type];
+  if(state.points<cost) return showToast('포인트가 부족해요!');
+
+  state.points-=cost;
+  const b=state.bear;
+  if(type==='feed') b.hunger=Math.min(b.hunger+1,4);
+  if(type==='bath') b.clean=Math.min(b.clean+1,4);
+  if(type==='play') b.happy=Math.min(b.happy+1,4);
+
+  // 경험치
+  b.exp+=cost;
+  const expNeeded=b.level*100;
+  if(b.exp>=expNeeded){b.exp-=expNeeded;b.level++;showToast(`🎉 레벨 ${b.level} 달성!`);}
+
+  saveState();
+  updateBearUI();
+
+  // 애니메이션
+  const bear=document.getElementById('bearChar');
+  bear.classList.remove('eating','bathing','playing');
+  void bear.offsetWidth;
+  if(type==='feed'){bear.classList.add('eating');spawnEffects('food');}
+  if(type==='bath'){bear.classList.add('bathing');spawnEffects('bubble');}
+  if(type==='play'){bear.classList.add('playing');spawnEffects('star');}
+
+  // 메시지
+  const msgs=BEAR_MSGS[type];
+  document.getElementById('bearMsg').textContent=msgs[Math.floor(Math.random()*msgs.length)];
+
+  // 하트 이펙트
+  setTimeout(()=>spawnEffects('heart'),500);
+
+  setTimeout(()=>{
+    bear.classList.remove('eating','bathing','playing');
+  },2000);
+}
+
+function spawnEffects(type){
+  const stage=document.getElementById('bearStage');
+  const count=type==='heart'?3:5;
+  for(let i=0;i<count;i++){
+    setTimeout(()=>{
+      const el=document.createElement('div');
+      el.className='effect';
+      const x=50+Math.random()*100;
+      const y=20+Math.random()*80;
+      el.style.left=x+'px';el.style.top=y+'px';
+      if(type==='bubble'){el.classList.add('bubble');el.style.width=(8+Math.random()*10)+'px';el.style.height=el.style.width;}
+      if(type==='food'){el.classList.add('food-item');el.textContent=['🍖','🥕','🐟','🍎','🧁'][Math.floor(Math.random()*5)];}
+      if(type==='star'){el.classList.add('star');el.textContent=['⭐','✨','🌟'][Math.floor(Math.random()*3)];}
+      if(type==='heart'){el.classList.add('heart');el.textContent='❤️';}
+      stage.appendChild(el);
+      setTimeout(()=>el.remove(),1200);
+    },i*120);
+  }
+}
+
+// ===== 통계 화면 =====
+function updateStatsUI(){
+  document.getElementById('totalMissions').textContent=state.totalMissions;
+  document.getElementById('totalCO2').textContent=state.totalCO2.toLocaleString();
+  document.getElementById('totalEnergy').textContent=state.totalEnergy.toLocaleString();
+  document.getElementById('totalWater').textContent=state.totalWater.toLocaleString();
+
+  drawWeeklyChart();
+  drawCO2Chart();
+  renderHistory();
+}
+
+function drawWeeklyChart(){
+  const canvas=document.getElementById('weeklyChart');
+  const ctx=canvas.getContext('2d');
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=canvas.offsetWidth*dpr;canvas.height=200*dpr;
+  ctx.scale(dpr,dpr);
+  const W=canvas.offsetWidth,H=200;
+  ctx.clearRect(0,0,W,H);
+
+  const labels=['일','월','화','수','목','금','토'];
+  const data=state.weeklyData;
+  const max=Math.max(...data,1);
+  const barW=28,gap=(W-barW*7)/8;
+
+  // 그리드 라인
+  ctx.strokeStyle='#F0F0F0';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=30+i*(H-60)/4;
+    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
+  }
+
+  data.forEach((v,i)=>{
+    const x=gap+(barW+gap)*i;
+    const barH=v===0?2:(v/max)*(H-70);
+    const y=H-30-barH;
+    // 바
+    ctx.fillStyle=i===new Date().getDay()?'#3BA55D':'#5DADE2';
+    ctx.beginPath();
+    roundRect(ctx,x,y,barW,barH,6);
+    ctx.fill();
+    // 값
+    if(v>0){ctx.fillStyle='#2C3E50';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText(v,x+barW/2,y-6);}
+    // 레이블
+    ctx.fillStyle='#95A5A6';ctx.font='11px sans-serif';ctx.textAlign='center';ctx.fillText(labels[i],x+barW/2,H-10);
+  });
+}
+
+function drawCO2Chart(){
+  const canvas=document.getElementById('co2Chart');
+  const ctx=canvas.getContext('2d');
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=canvas.offsetWidth*dpr;canvas.height=180*dpr;
+  ctx.scale(dpr,dpr);
+  const W=canvas.offsetWidth,H=180;
+  ctx.clearRect(0,0,W,H);
+
+  let data=state.co2Data.map(d=>d.co2);
+  if(data.length<2) data=[0, state.totalCO2||0];
+  if(data.length<2) data=[0,0];
+
+  const max=Math.max(...data,1);
+  const pts=data.length;
+  const stepX=(W-40)/(pts-1);
+
+  // 그리드
+  ctx.strokeStyle='#F0F0F0';ctx.lineWidth=1;
+  for(let i=0;i<=3;i++){
+    const y=25+i*(H-55)/3;
+    ctx.beginPath();ctx.moveTo(30,y);ctx.lineTo(W,y);ctx.stroke();
+    ctx.fillStyle='#BDC3C7';ctx.font='10px sans-serif';ctx.textAlign='right';
+    ctx.fillText(Math.round(max-max*i/3)+'g',26,y+4);
+  }
+
+  // 영역
+  ctx.beginPath();
+  data.forEach((v,i)=>{
+    const x=35+i*stepX;
+    const y=25+(1-v/max)*(H-55);
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.lineTo(35+(pts-1)*stepX,H-30);ctx.lineTo(35,H-30);ctx.closePath();
+  ctx.fillStyle='rgba(59,165,93,0.1)';ctx.fill();
+
+  // 라인
+  ctx.beginPath();
+  data.forEach((v,i)=>{
+    const x=35+i*stepX;
+    const y=25+(1-v/max)*(H-55);
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.strokeStyle='#3BA55D';ctx.lineWidth=2;ctx.stroke();
+
+  // 점
+  data.forEach((v,i)=>{
+    const x=35+i*stepX;
+    const y=25+(1-v/max)*(H-55);
+    ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);
+    ctx.fillStyle=i===pts-1?'#3BA55D':'#5DADE2';ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+  });
+}
+
+function roundRect(ctx,x,y,w,h,r){
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+}
+
+function renderHistory(){
+  const list=document.getElementById('historyList');
+  const empty=document.getElementById('emptyHistory');
+  if(state.history.length===0){list.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  list.innerHTML=state.history.slice(0,10).map(h=>`
+    <div class="history-item">
+      <div class="h-icon">${h.icon}</div>
+      <div class="h-info"><div class="h-name">${h.name}</div><div class="h-date">${h.date}</div></div>
+      <div class="h-pts">+${h.pts}P</div>
+    </div>
+  `).join('');
+}
+
+// ===== 토스트 =====
+function showToast(msg){
+  const existing=document.querySelector('.toast');
+  if(existing) existing.remove();
+  const t=document.createElement('div');
+  t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>{t.classList.add('hide');setTimeout(()=>t.remove(),300);},2000);
+}
+
+// ===== 초기화 =====
+loadState();
+</script>
+</body>
+</html>
